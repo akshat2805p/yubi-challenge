@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+artifacts/
+.venv/
+venv/
+node_modules/
+*.db
+*.sqlite3

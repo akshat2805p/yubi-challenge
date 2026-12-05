@@ -1,0 +1,178 @@
+{
+  "bonds": [
+    {
+      "bond_id": "IN-GSEC-2031",
+      "issue_date": "2024-06-15",
+      "maturity_date": "2031-06-15",
+      "coupon_rate": "0.0725",
+      "notional": "1000",
+      "position_units": 5000,
+      "frequency": 2,
+      "day_count": "ACT/ACT_ICMA",
+      "bdc": "MODIFIED_FOLLOWING",
+      "settlement_days": 1,
+      "end_of_month": true,
+      "z_spread_bps": 0.0,
+      "demand_book": {
+        "supply_units": 50000,
+        "tiers": [
+          {
+            "cohort_name": "Anchor_Insurers",
+            "base_quantity": 25000,
+            "reference_price": 1000.0,
+            "price_elasticity": 0.85,
+            "max_price": 1120.0
+          },
+          {
+            "cohort_name": "Mutual_Funds",
+            "base_quantity": 22000,
+            "reference_price": 1000.0,
+            "price_elasticity": 2.40,
+            "max_price": 1065.0
+          },
+          {
+            "cohort_name": "HNI_Retail",
+            "base_quantity": 15000,
+            "reference_price": 1000.0,
+            "price_elasticity": 3.80,
+            "max_price": 1035.0
+          }
+        ]
+      }
+    },
+    {
+      "bond_id": "YUBI-CORP-STEP",
+      "issue_date": "2025-02-28",
+      "maturity_date": "2030-02-28",
+      "coupon_rate": "0.0840",
+      "notional": "1000",
+      "position_units": 3200,
+      "frequency": 2,
+      "day_count": "30/360_US",
+      "bdc": "MODIFIED_FOLLOWING",
+      "settlement_days": 2,
+      "end_of_month": true,
+      "z_spread_bps": 145.0,
+      "step_schedule": [
+        { "effective_date": "2025-02-28", "rate": "0.0840" },
+        { "effective_date": "2028-02-29", "rate": "0.0915" }
+      ],
+      "demand_book": {
+        "supply_units": 30000,
+        "tiers": [
+          {
+            "cohort_name": "Credit_Funds",
+            "base_quantity": 24000,
+            "reference_price": 1000.0,
+            "price_elasticity": 2.10,
+            "max_price": 1070.0
+          },
+          {
+            "cohort_name": "Wealth_Desks",
+            "base_quantity": 14000,
+            "reference_price": 1000.0,
+            "price_elasticity": 3.20,
+            "max_price": 1040.0
+          }
+        ]
+      }
+    },
+    {
+      "bond_id": "CALL-INFRA-33",
+      "issue_date": "2025-06-15",
+      "maturity_date": "2033-06-15",
+      "coupon_rate": "0.0890",
+      "notional": "1000",
+      "position_units": 2500,
+      "frequency": 2,
+      "day_count": "ACT/ACT_ICMA",
+      "bdc": "MODIFIED_FOLLOWING",
+      "settlement_days": 2,
+      "z_spread_bps": 120.0,
+      "call_schedule": [
+        { "exercise_date": "2029-06-15", "clean_strike": "1015.0" },
+        { "exercise_date": "2031-06-15", "clean_strike": "1000.0" }
+      ]
+    },
+    {
+      "bond_id": "PUT-PSU-31",
+      "issue_date": "2025-06-15",
+      "maturity_date": "2031-06-15",
+      "coupon_rate": "0.0740",
+      "notional": "1000",
+      "position_units": 2000,
+      "frequency": 2,
+      "day_count": "30/360_US",
+      "bdc": "MODIFIED_FOLLOWING",
+      "settlement_days": 2,
+      "z_spread_bps": 85.0,
+      "put_schedule": [
+        { "exercise_date": "2028-06-15", "clean_strike": "1000.0" },
+        { "exercise_date": "2029-06-15", "clean_strike": "1000.0" }
+      ]
+    },
+    {
+      "bond_id": "NBFC-AMORT-29",
+      "issue_date": "2025-09-15",
+      "maturity_date": "2029-09-15",
+      "coupon_rate": "0.0920",
+      "notional": "1000",
+      "position_units": 2800,
+      "frequency": 4,
+      "day_count": "ACT/365F",
+      "bdc": "FOLLOWING",
+      "settlement_days": 2,
+      "z_spread_bps": 190.0,
+      "amortization_schedule": [
+        { "payment_date": "2027-09-15", "principal_fraction": "0.25" },
+        { "payment_date": "2028-09-15", "principal_fraction": "0.25" },
+        { "payment_date": "2029-09-15", "principal_fraction": "0.50" }
+      ]
+    },
+    {
+      "bond_id": "STUB-EURO-28",
+      "issue_date": "2026-01-10",
+      "maturity_date": "2028-11-30",
+      "coupon_rate": "0.0680",
+      "notional": "1000",
+      "position_units": 1500,
+      "frequency": 2,
+      "day_count": "30E/360",
+      "bdc": "PRECEDING",
+      "settlement_days": 2,
+      "stub_type": "LONG_FIRST",
+      "z_spread_bps": 75.0
+    },
+    {
+      "bond_id": "MIBOR-FRN-29",
+      "issue_date": "2025-12-01",
+      "maturity_date": "2029-12-01",
+      "coupon_rate": "0.0655",
+      "notional": "1000",
+      "position_units": 3500,
+      "frequency": 4,
+      "day_count": "ACT/360",
+      "bdc": "MODIFIED_FOLLOWING",
+      "settlement_days": 1,
+      "is_floating": true,
+      "reference_index": "MIBOR",
+      "floating_spread_bps": "165",
+      "rate_floor": "0.0600",
+      "rate_cap": "0.1050",
+      "z_spread_bps": 110.0
+    },
+    {
+      "bond_id": "ZERO-STRIP-36",
+      "issue_date": "2026-01-01",
+      "maturity_date": "2036-01-01",
+      "coupon_rate": "0",
+      "notional": "1000",
+      "position_units": 4000,
+      "frequency": 0,
+      "day_count": "ACT/ACT_ISDA",
+      "bdc": "UNADJUSTED",
+      "settlement_days": 1,
+      "quote_ytm": 0.0745
+    }
+  ]
+}

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian" data-layout="compact">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0D1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>YieldForge | High-Precision Bond Pricing Engine</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="hardware-shell">
+    <!-- UNIFIED HOVER-ON-REVEAL HARDWARE NAVBAR -->
+    <header class="hw-header-shell" id="hw-header-shell">
+      <div class="hw-topbar">
+        <div class="brand-cluster">
+          <button type="button" class="brand-emblem" title="Replay 3D Logo Intro" id="btn-replay-logo" aria-label="Replay 3D Logo Intro">
+            <svg class="brand-logo-svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+              <rect x="2" y="2" width="60" height="60" rx="12" fill="#090D12" stroke="#06B6D4" stroke-width="2.5"/>
+              <rect x="13" y="34" width="9" height="18" rx="2" fill="#06B6D4"/>
+              <rect x="27.5" y="24" width="9" height="28" rx="2" fill="#10B981"/>
+              <rect x="42" y="13" width="9" height="39" rx="2" fill="#34D399"/>
+              <ellipse cx="32" cy="32" rx="23" ry="8" fill="none" stroke="#22D3EE" stroke-width="2" transform="rotate(-22 32 32)"/>
+            </svg>
+          </button>
+          <div class="hw-led ok" id="engine-led" title="Engine Deterministic Ready"></div>
+          <div class="brand-text-wrap">
+            <div class="brand-title">YieldForge <span class="brand-ver mono">v3.2 CLI+3D</span></div>
+            <div class="brand-sub mono" id="engine-status-line">Ctrl+Enter Recalc &bull; Keys 1–6 &bull; Hover Bar for Controls</div>
+          </div>
+        </div>
+
+        <div class="topbar-quick">
+          <span class="active-tab-pill mono" id="active-tab-pill">[1] Pricer</span>
+          <button type="button" class="hw-btn hw-btn-sm" id="btn-focus-cli" title="Jump to CLI Telemetry Console">&gt;_ CLI</button>
+          <button type="button" class="hw-btn hw-btn-sm hw-btn-accent" id="btn-toggle-nav" aria-expanded="false">Menu &#9662;</button>
+        </div>
+      </div>
+
+      <!-- Hover / Tap Expandable Studio + Module Dock Drawer -->
+      <div class="hw-nav-drawer" id="hw-nav-drawer">
+        <div class="studio-rack">
+          <div class="control-group">
+            <label for="theme-switcher">Theme</label>
+            <select id="theme-switcher" class="hw-select">
+              <option value="obsidian">Obsidian Hardware</option>
+              <option value="titanium">Titanium Daylight</option>
+              <option value="amber">Bloomberg Amber</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="layout-switcher">Layout</label>
+            <select id="layout-switcher" class="hw-select">
+              <option value="compact">Compact Quant Grid</option>
+              <option value="showcase">Executive 3D Showcase</option>
+              <option value="split">Split-Screen Simulator</option>
+            </select>
+          </div>
+
+          <button type="button" class="hw-btn hw-btn-sm" id="btn-start-tour">Tour Guide</button>
+          <button type="button" class="hw-btn hw-btn-sm hw-btn-accent hidden" id="btn-install-pwa">Install App</button>
+          <button type="button" class="hw-btn hw-btn-sm" id="btn-ios-help">PWA / Offline</button>
+          <button type="button" class="hw-btn hw-btn-sm" id="btn-open-auth">Account</button>
+        </div>
+
+        <!-- MODULE DOCK ROW -->
+        <nav class="hw-nav" role="tablist">
+          <div class="nav-tabs-group">
+            <button type="button" class="hw-tab active" data-view="view-pricer"><span class="kbd mono">1</span> Pricer</button>
+            <button type="button" class="hw-tab" data-view="view-cashflows"><span class="kbd mono">2</span> 3D Cash Flows</button>
+            <button type="button" class="hw-tab" data-view="view-elasticity"><span class="kbd mono">3</span> 3D Elasticity</button>
+            <button type="button" class="hw-tab" data-view="view-batch"><span class="kbd mono">4</span> Batch &amp; Speed</button>
+            <button type="button" class="hw-tab" data-view="view-invariants"><span class="kbd mono">5</span> Invariants</button>
+            <button type="button" class="hw-tab" data-view="view-docs"><span class="kbd mono">6</span> Docs &amp; Formulas</button>
+          </div>
+          <div class="nav-right">
+            <span class="user-badge mono" id="user-badge">Guest Desk</span>
+            <label class="hw-btn hw-btn-sm file-btn">
+              Upload JSON/CSV
+              <input type="file" id="upload-input" accept=".json,.csv" hidden />
+            </label>
+          </div>
+        </nav>
+      </div>
+
+      <div class="hw-reveal-strip mono" aria-hidden="true">
+        <span class="reveal-bar"></span>
+        <span>HOVER OR TAP MENU FOR STUDIO CONTROLS &amp; MODULES [1–6]</span>
+      </div>
+    </header>
+
+    <div id="error-banner" class="hw-error hidden"></div>
+
+    <main class="hw-main">
+      <!-- VIEW 1: PRICER WORKBENCH -->
+      <section id="view-pricer" class="hw-view active">
+        <div class="workbench-grid">
+          <div class="hw-panel inputs-panel">
+            <div class="panel-head">
+              <h2>Term-Sheet &amp; Market Inputs</h2>
+              <div class="preset-row">
+                <button type="button" class="hw-btn hw-btn-sm preset-btn" data-preset="gov">Gov 10Y</button>
+                <button type="button" class="hw-btn hw-btn-sm preset-btn" data-preset="corp">Corp 5Y</button>
+                <button type="button" class="hw-btn hw-btn-sm preset-btn" data-preset="zero">Zero Strip</button>
+                <button type="button" class="hw-btn hw-btn-sm preset-btn" data-preset="stub">Stub Euro</button>
+              </div>
+            </div>
+
+            <form id="pricer-form" class="form-grid">
+              <div class="field">
+                <label for="p-id">Instrument ID</label>
+                <input id="p-id" class="hw-input" type="text" value="YIELD-GSEC-32" required />
+              </div>
+              <div class="field">
+                <label for="p-face">Face Value ($)</label>
+                <input id="p-face" class="hw-input mono" type="number" min="1" step="1" value="1000" required />
+              </div>
+              <div class="field">
+                <label for="p-coupon">Coupon Rate (%)</label>
+                <input id="p-coupon" class="hw-input mono" type="number" min="0" step="0.01" value="7.50" required />
+              </div>
+              <div class="field">
+                <label for="p-freq">Coupon Frequency</label>
+                <select id="p-freq" class="hw-input">
+                  <option value="1">Annual (1)</option>
+                  <option value="2" selected>Semi-Annual (2)</option>
+                  <option value="4">Quarterly (4)</option>
+                  <option value="0">Zero-Coupon (0)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="p-issue">Issue Date</label>
+                <input id="p-issue" class="hw-input mono" type="date" value="2024-06-15" required />
+              </div>
+              <div class="field">
+                <label for="p-settle">Settlement Date</label>
+                <input id="p-settle" class="hw-input mono" type="date" value="2026-06-17" required />
+              </div>
+              <div class="field">
+                <label for="p-maturity">Maturity Date</label>
+                <input id="p-maturity" class="hw-input mono" type="date" value="2032-06-15" required />
+              </div>
+              <div class="field">
+                <label for="p-dc">Day-Count Convention</label>
+                <select id="p-dc" class="hw-input">
+                  <option value="ACT/365F">ACT/365</option>
+                  <option value="ACT/360">ACT/360</option>
+                  <option value="30/360_US">30/360</option>
+                  <option value="ACT/ACT_ICMA" selected>ACT/ACT (ICMA)</option>
+                  <option value="ACT/ACT_ISDA">ACT/ACT (ISDA)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="p-bdc">Business-Day Roll</label>
+                <select id="p-bdc" class="hw-input">
+                  <option value="FOLLOWING">Following</option>
+                  <option value="MODIFIED_FOLLOWING" selected>Modified Following</option>
+                  <option value="PRECEDING">Preceding</option>
+                  <option value="UNADJUSTED">Unadjusted</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="p-stub">Stub Period</label>
+                <select id="p-stub" class="hw-input">
+                  <option value="NONE" selected>Regular</option>
+                  <option value="SHORT_FIRST">Short First</option>
+                  <option value="LONG_FIRST">Long First</option>
+                  <option value="SHORT_LAST">Short Last</option>
+                </select>
+              </div>
+
+              <!-- Inverse Mode Toggle -->
+              <div class="field span-2">
+                <label class="toggle-well">
+                  <input id="p-inverse-toggle" type="checkbox" />
+                  <span>Inverse Mode: Solve YTM from Market Clean Price</span>
+                </label>
+              </div>
+
+              <div class="field" id="wrap-ytm">
+                <label for="p-ytm">Market Yield / YTM (%)</label>
+                <input id="p-ytm" class="hw-input mono" type="number" step="0.01" value="7.15" />
+              </div>
+
+              <div class="field hidden" id="wrap-target-price">
+                <label for="p-target-price">Market Clean Price ($)</label>
+                <input id="p-target-price" class="hw-input mono" type="number" step="0.01" min="0.01" value="1016.85" />
+              </div>
+
+              <div class="field btn-row">
+                <button type="submit" class="hw-btn hw-btn-accent">Calculate (Ctrl+Enter)</button>
+                <button type="button" class="hw-btn" id="btn-save-bond">Save to Desk</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="outputs-cluster">
+            <!-- 8 Elevated Tactile 3D KPI Cards -->
+            <div class="kpi-grid-8" id="pricer-kpis"></div>
+
+            <!-- Live 3D Skyline Preview right inside Split/Showcase or Compact workbench -->
+            <div class="hw-panel stage-panel">
+              <div class="panel-head">
+                <h2>3D Cash-Flow Skyline (Nominal vs Present Value)</h2>
+                <button type="button" class="hw-btn hw-btn-sm" id="btn-reset-cf-cam">Reset 3D View</button>
+              </div>
+              <div class="webgl-wrap">
+                <div id="webgl-cf-workbench" class="webgl-canvas"></div>
+                <div id="cf-tooltip-workbench" class="hw-tooltip hidden mono"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saved / Uploaded Portfolio Table -->
+        <div class="hw-panel" style="margin-top:16px;">
+          <div class="panel-head">
+            <h2>Active Portfolio Book</h2>
+            <span class="muted mono" id="book-count-meta">0 instruments</span>
+          </div>
+          <div class="table-wrap">
+            <table id="book-table">
+              <thead>
+                <tr>
+                  <th>Bond ID</th><th>Face</th><th>Coupon</th><th>Freq</th><th>Day Count</th>
+                  <th>Clean</th><th>Dirty</th><th>YTM (%)</th><th>ModDur</th><th>DV01</th><th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CASH FLOWS -->
+      <section id="view-cashflows" class="hw-view">
+        <div class="hw-panel stage-panel">
+          <div class="panel-head">
+            <h2>Interactive 3D Extruded Cash-Flow Skyline</h2>
+            <div class="inline-row">
+              <span class="legend-chip"><i class="sw cpn"></i> Coupon</span>
+              <span class="legend-chip"><i class="sw prin"></i> Principal</span>
+              <span class="legend-chip"><i class="sw pv"></i> Present Value</span>
+              <button type="button" class="hw-btn hw-btn-sm" id="btn-reset-cf-cam2">Reset Camera</button>
+            </div>
+          </div>
+          <div class="webgl-wrap tall">
+            <div id="webgl-cf-full" class="webgl-canvas"></div>
+            <div id="cf-tooltip-full" class="hw-tooltip hidden mono"></div>
+          </div>
+        </div>
+
+        <div class="hw-panel" style="margin-top:16px;">
+          <div class="panel-head">
+            <h2>Payment Schedule (Coupon, Accrual &amp; Present Value)</h2>
+            <div class="inline-row">
+              <button type="button" class="hw-btn hw-btn-sm" id="btn-sort-cf">Reverse Order</button>
+              <button type="button" class="hw-btn hw-btn-sm" id="btn-export-cf-csv">Export CSV</button>
+              <button type="button" class="hw-btn hw-btn-sm" id="btn-export-cf-json">Export JSON</button>
+            </div>
+          </div>
+          <div class="table-wrap scroll-y">
+            <table id="cf-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Accrual Start</th><th>Accrual End</th><th>Payment Date</th>
+                  <th>&Delta;t (DCF)</th><th>Rate (%)</th><th>Coupon ($)</th>
+                  <th>Principal ($)</th><th>Total CF ($)</th><th>Disc Factor</th><th>PV ($)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: PRICE ELASTICITY OF DEMAND -->
+      <section id="view-elasticity" class="hw-view">
+        <div class="hw-panel">
+          <div class="panel-head">
+            <h2>Yield–Price–Demand Shock Controls</h2>
+            <span class="mono muted" id="el-clearing-readout">Clearing Clean: --</span>
+          </div>
+          <div class="sliders-3">
+            <div class="detent-box">
+              <label>Yield Shift Shock: <strong class="mono" id="el-lbl-yield">0 bps</strong></label>
+              <input id="el-sld-yield" class="hw-slider" type="range" min="-200" max="200" step="25" value="0" />
+            </div>
+            <div class="detent-box">
+              <label>Elasticity Multiplier (&epsilon;): <strong class="mono" id="el-lbl-scale">1.0x</strong></label>
+              <input id="el-sld-scale" class="hw-slider" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+            </div>
+            <div class="detent-box">
+              <label>Demand Shock (%): <strong class="mono" id="el-lbl-dem">0%</strong></label>
+              <input id="el-sld-dem" class="hw-slider" type="range" min="-50" max="50" step="5" value="0" />
+            </div>
+            <div class="detent-box">
+              <label>Issuance Supply Target: <strong class="mono" id="el-lbl-sup">50,000</strong></label>
+              <input id="el-sld-sup" class="hw-slider" type="range" min="10000" max="100000" step="2500" value="50000" />
+            </div>
+          </div>
+        </div>
+
+        <div class="split-2">
+          <div class="hw-panel stage-panel">
+            <div class="panel-head">
+              <h2>3D Yield–Price–Demand Elasticity Surface</h2>
+              <button type="button" class="hw-btn hw-btn-sm" id="btn-reset-el-cam">Reset 3D View</button>
+            </div>
+            <div class="webgl-wrap">
+              <div id="webgl-el-3d" class="webgl-canvas"></div>
+              <div id="el-tooltip-3d" class="hw-tooltip hidden mono"></div>
+            </div>
+          </div>
+
+          <div class="hw-panel">
+            <div class="panel-head">
+              <h2>2D Elasticity Cross-Section (E_d = %&Delta;Q / %&Delta;P)</h2>
+              <span class="mono muted" id="el-point-badge">--</span>
+            </div>
+            <div id="el-2d-svg" class="svg-wrap"></div>
+            <div class="table-wrap" style="margin-top:10px;">
+              <table id="el-shock-table">
+                <thead><tr><th>Shock</th><th>YTM</th><th>Clean Price</th><th>Demand (Q)</th><th>Fill %</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: BATCH ENGINE & BENCHMARKS -->
+      <section id="view-batch" class="hw-view">
+        <div class="hw-panel">
+          <div class="panel-head">
+            <h2>Web Worker High-Throughput Batch Engine (1,000 – 50,000 Bonds)</h2>
+            <div class="inline-row">
+              <select id="wk-count" class="hw-input">
+                <option value="1000">1,000 bonds</option>
+                <option value="5000" selected>5,000 bonds</option>
+                <option value="10000">10,000 bonds</option>
+                <option value="25000">25,000 bonds</option>
+                <option value="50000">50,000 bonds</option>
+              </select>
+              <button type="button" class="hw-btn hw-btn-accent" id="btn-run-worker">Run In-Browser Worker</button>
+              <button type="button" class="hw-btn" id="btn-run-server-bench">Run Python NumPy Batch</button>
+            </div>
+          </div>
+          <div class="progress-well">
+            <div class="progress-fill" id="wk-progress" style="width:0%"></div>
+          </div>
+          <div id="wk-metrics-grid" class="kpi-grid-4" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="split-2" style="margin-top:16px;">
+          <div class="hw-panel">
+            <div class="panel-head">
+              <h2>p50 / p95 / p99 Latency Histogram</h2>
+              <span class="mono muted" id="wk-hist-meta">--</span>
+            </div>
+            <div id="wk-hist-svg" class="svg-wrap"></div>
+          </div>
+
+          <div class="hw-panel">
+            <div class="panel-head">
+              <h2>Python Vectorized Backend Telemetry</h2>
+              <span class="mono muted">Bucketed NumPy vs Scalar</span>
+            </div>
+            <div id="py-bench-box" class="table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: INVARIANT VERIFICATION SUITE -->
+      <section id="view-invariants" class="hw-view">
+        <div class="hw-panel">
+          <div class="panel-head">
+            <h2>Hardware Invariant Verification Suite</h2>
+            <div class="inline-row">
+              <span class="mono muted" id="inv-summary-meta">--</span>
+              <button type="button" class="hw-btn hw-btn-accent" id="btn-run-invariants">Run All Invariant Proofs</button>
+            </div>
+          </div>
+          <div class="inv-led-grid" id="inv-led-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: IN-PAGE TECHNICAL DOCUMENTATION -->
+      <section id="view-docs" class="hw-view">
+        <div class="split-2">
+          <div class="hw-panel">
+            <div class="panel-head">
+              <h2>1. Pricing, Day-Count &amp; Risk Formulation</h2>
+              <span class="mono muted">Deterministic Core</span>
+            </div>
+            <div class="docs-block">
+              <p><strong>Present Value &amp; Clean/Dirty Parity:</strong></p>
+              <pre class="doc-code mono">Dirty = Sum_{i} CF_i * (1 + y / m)^(-u_i)
+Accrued = Notional * c * year_fraction(t_start, t_settle)
+Clean = Dirty - Accrued   (verified |Dirty - (Clean + Accrued)| &lt; 1e-9)</pre>
+              <p><strong>Day-Count Fractions (&Delta;t):</strong></p>
+              <ul class="docs-list">
+                <li><code class="mono">ACT/360</code>: actual days / 360</li>
+                <li><code class="mono">ACT/365F</code>: actual days / 365</li>
+                <li><code class="mono">ACT/ACT (ISDA)</code>: splits across leap (366) vs non-leap (365) calendar years</li>
+                <li><code class="mono">ACT/ACT (ICMA)</code>: actual days / (frequency &times; reference coupon period days)</li>
+                <li><code class="mono">30/360 (US)</code>: NASD Bond Basis with February EOM adjustment rules</li>
+              </ul>
+              <p><strong>Inverse YTM Solver:</strong> Analytic derivative <code class="mono">dP/dy</code> Newton-Raphson safeguarded inside a bracketed interval <code class="mono">[lo, hi]</code> with automatic bisection fallback.</p>
+              <pre class="doc-code mono">MacDur = (1 / Dirty) * Sum(t_i * PV_i)
+ModDur = MacDur / (1 + y / m)
+DV01   = Dirty * ModDur * 1e-4</pre>
+            </div>
+          </div>
+
+          <div class="hw-panel">
+            <div class="panel-head">
+              <h2>2. Price Elasticity, Invariants &amp; Shortcuts</h2>
+              <span class="mono muted">System Reference</span>
+            </div>
+            <div class="docs-block">
+              <p><strong>Demand Elasticity &amp; Primary Clearing:</strong></p>
+              <pre class="doc-code mono">Q(P) = Q_0 * (P / P_ref)^(-epsilon)
+E_d  = (% Delta Q) / (% Delta P) = (P / Q) * (dQ / dP)
+Clearing Price P*: bisection where Q(P*) = Supply</pre>
+              <p><strong>Verified System Invariants (Tab 5):</strong></p>
+              <ul class="docs-list">
+                <li>Strict Price–Yield Monotonicity across <code class="mono">-8%</code> to <code class="mono">+25%</code></li>
+                <li>Exact Clean / Dirty / Accrued identity (<code class="mono">&lt; 1e-9</code>)</li>
+                <li>Par-Pricing Parity (<code class="mono">Coupon == YTM =&gt; Clean == Face</code>)</li>
+                <li>Non-negative cash flows &amp; zero <code class="mono">NaN</code> / <code class="mono">Inf</code></li>
+                <li>Bit-for-bit determinism across repeated runs</li>
+              </ul>
+              <p><strong>Keyboard Shortcuts &amp; CSV Schema:</strong></p>
+              <pre class="doc-code mono">Keys 1–6   : Switch views | Ctrl+Enter : Recalculate
+CSV Header : bond_id,issue_date,maturity_date,coupon_rate,notional,frequency,day_count
+Offline PWA: Service Worker (sw.js) caches Three.js + Web Worker locally</pre>
+              <p><strong>Backend REST Endpoints (when running <code>src/main.py serve</code>):</strong></p>
+              <pre class="doc-code mono">GET  /api/health       | POST /api/price
+GET  /api/invariants   | POST /api/benchmark
+POST /api/auth/signup  | POST /api/auth/login</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE CLI TELEMETRY TERMINAL (ALWAYS AVAILABLE) -->
+      <section class="hw-panel cli-terminal-panel" id="cli-terminal-panel">
+        <div class="panel-head" style="margin-bottom:8px;">
+          <div class="inline-row">
+            <span class="cli-dot"></span>
+            <h2>YieldForge Interactive CLI Telemetry</h2>
+            <code class="cli-cmd-strip mono" id="cli-cmd-preview">python src/main.py run --benchmark-count 2000</code>
+          </div>
+          <div class="inline-row">
+            <button type="button" class="hw-btn hw-btn-sm" id="btn-copy-cli">Copy CLI Cmd</button>
+            <button type="button" class="hw-btn hw-btn-sm" id="btn-cli-clear">Clear</button>
+          </div>
+        </div>
+        <pre id="cli-output-screen" class="cli-screen mono"></pre>
+        <div class="cli-input-row">
+          <span class="mono ansi-green">yieldforge@desk:~$</span>
+          <input id="cli-prompt-input" class="cli-prompt-input mono" type="text" placeholder="Type command (help, price, preset corp, ytm 7.5, invariants, bench 5000, view 2)..." autocomplete="off" spellcheck="false" />
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 3D LOGO INTRO SPLASH OVERLAY -->
+  <div id="splash-overlay" class="splash-overlay">
+    <div class="hw-panel splash-card">
+      <div id="splash-3d-canvas" class="splash-3d-box"></div>
+      <div class="splash-title">YieldForge</div>
+      <div class="brand-sub mono" style="margin-bottom:14px;">High-Precision Bond Pricing Engine &bull; Three.js Tactile 3D PWA</div>
+      <div class="btn-row" style="max-width:340px;margin:0 auto;">
+        <button type="button" class="hw-btn hw-btn-accent" id="btn-splash-enter">Enter Workstation</button>
+        <button type="button" class="hw-btn" id="btn-splash-tour">Take Guided Tour</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE GUIDED TOUR POPOVER -->
+  <div id="tour-popover" class="hw-panel tour-popover hidden">
+    <div class="panel-head" style="margin-bottom:8px;">
+      <h2 id="tour-title">Tour Step</h2>
+      <span class="mono muted" id="tour-step-meta">Step 1 of 7</span>
+    </div>
+    <p id="tour-body" class="muted" style="font-size:12.8px;color:var(--ink-soft);margin:0 0 12px;"></p>
+    <div class="inline-row" style="justify-content:space-between;width:100%;">
+      <button type="button" class="hw-btn hw-btn-sm" id="btn-tour-close">Skip</button>
+      <div class="inline-row">
+        <button type="button" class="hw-btn hw-btn-sm" id="btn-tour-prev">Back</button>
+        <button type="button" class="hw-btn hw-btn-sm hw-btn-accent" id="btn-tour-next">Next Step</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Zero Personal Name Hardcoding) -->
+  <div id="auth-modal" class="hw-modal hidden">
+    <div class="hw-panel modal-box">
+      <div class="panel-head">
+        <h2>YieldForge Account Access</h2>
+        <button type="button" class="hw-btn hw-btn-sm" id="btn-close-auth">Continue as Guest</button>
+      </div>
+      <div class="auth-switch">
+        <button type="button" class="hw-tab active" data-auth-tab="login">Sign In</button>
+        <button type="button" class="hw-tab" data-auth-tab="signup">Create Account</button>
+      </div>
+      <div id="auth-error" class="hw-error hidden"></div>
+      <form id="login-form" class="auth-form">
+        <div class="field"><label>Email</label><input id="login-email" class="hw-input" type="email" required /></div>
+        <div class="field"><label>Password</label><input id="login-password" class="hw-input" type="password" required /></div>
+        <button type="submit" class="hw-btn hw-btn-accent">Sign In</button>
+      </form>
+      <form id="signup-form" class="auth-form hidden">
+        <div class="field"><label>Full Name</label><input id="reg-name" class="hw-input" type="text" minlength="2" required /></div>
+        <div class="field"><label>Email</label><input id="reg-email" class="hw-input" type="email" required /></div>
+        <div class="field"><label>Organization</label><input id="reg-org" class="hw-input" type="text" value="Fixed Income Desk" required /></div>
+        <div class="field"><label>Password (min 6 chars)</label><input id="reg-pass" class="hw-input" type="password" minlength="6" required /></div>
+        <button type="submit" class="hw-btn hw-btn-accent">Create Account</button>
+      </form>
+      <div id="logged-in-panel" class="hidden" style="margin-top:12px;">
+        <div class="mono" id="logged-in-info"></div>
+        <button type="button" class="hw-btn" id="btn-logout" style="margin-top:10px;">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS / Offline PWA Install Guide Modal -->
+  <div id="pwa-modal" class="hw-modal hidden">
+    <div class="hw-panel modal-box">
+      <div class="panel-head">
+        <h2>Install YieldForge Offline App (PWA)</h2>
+        <button type="button" class="hw-btn hw-btn-sm" id="btn-close-pwa">Close</button>
+      </div>
+      <p class="muted" style="font-size:13px;line-height:1.6;">
+        YieldForge caches its pure bond engine, Web Worker, and Three.js WebGL modules via Service Worker (<code>sw.js</code>) for 100% offline execution.
+      </p>
+      <ul class="muted" style="font-size:13px;line-height:1.7;">
+        <li><strong>Chrome / Edge (Desktop &amp; Android):</strong> Click the <strong>Install App</strong> button in the header or the install icon in your address bar.</li>
+        <li><strong>iOS Safari:</strong> Tap the <strong>Share</strong> button, then choose <strong>Add to Home Screen</strong>.</li>
+      </ul>
+      <div class="mono muted" id="sw-status-line" style="margin-top:8px;">Service Worker: Checking...</div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

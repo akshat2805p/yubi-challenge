@@ -1,0 +1,27 @@
+{
+  "valuation_date": "2026-06-15",
+  "interpolation": "log_linear_df",
+  "bootstrap_quotes": [
+    { "instrument_type": "deposit", "tenor_years": 0.25, "rate": 0.0620 },
+    { "instrument_type": "deposit", "tenor_years": 0.50, "rate": 0.0632 },
+    { "instrument_type": "deposit", "tenor_years": 1.00, "rate": 0.0650 },
+    { "instrument_type": "swap", "tenor_years": 2.0, "rate": 0.0672, "payment_frequency": 2 },
+    { "instrument_type": "swap", "tenor_years": 3.0, "rate": 0.0688, "payment_frequency": 2 },
+    { "instrument_type": "swap", "tenor_years": 5.0, "rate": 0.0708, "payment_frequency": 2 },
+    { "instrument_type": "swap", "tenor_years": 7.0, "rate": 0.0724, "payment_frequency": 2 },
+    { "instrument_type": "swap", "tenor_years": 10.0, "rate": 0.0740, "payment_frequency": 2 },
+    { "instrument_type": "swap", "tenor_years": 15.0, "rate": 0.0754, "payment_frequency": 2 },
+    { "instrument_type": "swap", "tenor_years": 20.0, "rate": 0.0762, "payment_frequency": 2 },
+    { "instrument_type": "swap", "tenor_years": 30.0, "rate": 0.0768, "payment_frequency": 2 }
+  ],
+  "reference_index_rates": {
+    "MIBOR": 0.0655,
+    "SOFR": 0.0440
+  },
+  "holidays": [
+    "2026-08-15",
+    "2026-10-02",
+    "2026-12-25",
+    "2027-01-26"
+  ]
+}

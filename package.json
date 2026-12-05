@@ -1,0 +1,10 @@
+{
+  "name": "yieldforge-pwa",
+  "version": "3.2.0",
+  "private": true,
+  "type": "module",
+  "description": "YieldForge High-Precision Bond Pricing Engine Tactile 3D PWA",
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

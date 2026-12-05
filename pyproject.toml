@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yubi-bond-pricing-engine"
+version = "1.0.0"
+description = "Deterministic, high-precision bond pricing, schedule, and demand elasticity engine for Yubi Wealth Engineering Campus Challenge (Problem 1)."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+authors = [
+    { name = "Akshat Pandey", email = "akshatpandey331@gmail.com" }
+]
+dependencies = [
+    "numpy==1.26.4",
+    "fastapi==0.111.0",
+    "uvicorn==0.29.0",
+    "pydantic==2.13.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.2.0",
+]
+
+[project.scripts]
+yubi-bond = "src.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --tb=short"
